@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Session | Sports Scheduler</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav>
+    <div class="container flex-between">
+      <div class="logo">🏆 Sports Scheduler</div>
+      <div>
+        <a class="btn" href="dashboard.html">Dashboard</a>
+        <a class="btn" href="#" onclick="logout()">Logout</a>
+      </div>
+    </div>
+  </nav>
+  
+  <main class="create-session-page">
+    <div class="container">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar">
+        <div class="user-info">
+          <h2 id="userWelcome">Welcome!</h2>
+          <p id="userRole"></p>
+        </div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+            <li><a href="create-session.html" class="nav-link active">Create Session</a></li>
+            <li><a href="join-sessions.html" class="nav-link">Join Sessions</a></li>
+            <li><a href="my-sessions.html" class="nav-link">My Sessions</a></li>
+            <li id="adminNav" style="display:none;">
+              <a href="dashboard.html#admin" class="nav-link">Admin Panel</a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+      
+      <!-- Main Content -->
+      <section class="main-content">
+        <h2>🏆 Create New Sports Session</h2>
+        <p class="page-description">Organize a new sports session and invite players to join!</p>
+        
+        <div class="form-container">
+          <form id="createSessionForm" class="session-form">
+            <div class="form-row">
+              <div class="input-group">
+                <label for="sport">Sport</label>
+                <select name="sport" id="sport" required>
+                  <option value="">Select a Sport</option>
+                  <option value="Football">Football</option>
+                  <option value="Basketball">Basketball</option>
+                  <option value="Tennis">Tennis</option>
+                  <option value="Volleyball">Volleyball</option>
+                  <option value="Cricket">Cricket</option>
+                  <option value="Soccer">Soccer</option>
+                  <option value="Baseball">Baseball</option>
+                  <option value="Badminton">Badminton</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="venue">Venue</label>
+                <input name="venue" id="venue" type="text" placeholder="e.g., City Sports Complex" required>
+              </div>
+            </div>
+            
+            <div class="input-group">
+              <label for="teams">Teams/Match Description</label>
+              <input name="teams" id="teams" type="text" placeholder="e.g., Team A vs Team B or Singles Match" required>
+            </div>
+            
+            <div class="form-row">
+              <div class="input-group">
+                <label for="date">Date</label>
+                <input name="date" id="date" type="date" required>
+              </div>
+              <div class="input-group">
+                <label for="time">Time</label>
+                <input name="time" id="time" type="time" required>
+              </div>
+            </div>
+            
+            <div class="form-row">
+              <div class="input-group">
+                <label for="maxParticipants">Maximum Participants</label>
+                <input name="maxParticipants" id="maxParticipants" type="number" placeholder="e.g., 10" min="2" max="50" required>
+              </div>
+              <div class="input-group">
+                <label for="duration">Duration (hours)</label>
+                <input name="duration" id="duration" type="number" placeholder="e.g., 2" min="0.5" max="8" step="0.5">
+              </div>
+            </div>
+            
+            <div class="input-group">
+              <label for="description">Description (Optional)</label>
+              <textarea name="description" id="description" rows="3" placeholder="Additional details about the session..."></textarea>
+            </div>
+            
+            <div class="form-actions">
+              <button class="btn-large" type="submit">
+                <span>📅</span> Create Session
+              </button>
+              <a href="dashboard.html" class="btn btn-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+        
+        <!-- Recent Sessions Preview -->
+        <div class="recent-sessions">
+          <h3>Your Recent Sessions</h3>
+          <div class="cards" id="recentSessions">
+            <!-- Recent sessions will be loaded here -->
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 Sports Scheduler. All rights reserved.</p>
+    </div>
+  </footer>
+  
+  <script src="js/create-session.js"></script>
+</body>
+</html>

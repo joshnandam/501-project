@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | Sports Scheduler</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/updated-style.css">
+</head>
+<body>
+  <nav>
+    <div class="container flex-between">
+      <div class="logo">🏆 Sports Scheduler</div>
+      <div>
+        <a class="btn" id="adminPanelBtn" href="admin-dashboard.html" style="display:none;">Admin Panel</a>
+        <a class="btn" href="#" onclick="logout()">Logout</a>
+      </div>
+    </div>
+  </nav>
+  
+  <main class="dashboard">
+    <div class="container">
+      <aside class="sidebar">
+        <div class="user-info">
+          <h2 id="userWelcome">Welcome!</h2>
+          <p id="userRole"></p>
+        </div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
+            <li><a href="create-session.html" class="nav-link">Create Session</a></li>
+            <li><a href="join-sessions.html" class="nav-link">Join Sessions</a></li>
+            <li><a href="my-sessions.html" class="nav-link">My Sessions</a></li>
+            <li id="adminNavSidebar" style="display:none;">
+              <a href="admin-dashboard.html" class="nav-link">Admin Dashboard</a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+      
+      <section class="main-content">
+        <!-- Overview Section -->
+        <div id="overview" class="content-section active">
+          <h2>Dashboard Overview</h2>
+          <p class="page-description">Welcome to your Sports Scheduler dashboard! Here's an overview of your sports activities.</p>
+          
+          <div class="stats-cards">
+            <div class="stat-card">
+              <h3>My Sessions</h3>
+              <span class="stat-number" id="mySessionsCount">0</span>
+            </div>
+            <div class="stat-card">
+              <h3>Joined Sessions</h3>
+              <span class="stat-number" id="joinedSessionsCount">0</span>
+            </div>
+            <div class="stat-card">
+              <h3>Available Sessions</h3>
+              <span class="stat-number" id="availableSessionsCount">0</span>
+            </div>
+          </div>
+          
+          <!-- Admin Quick Access (only for admins) -->
+          <div id="adminQuickAccess" class="admin-access" style="display:none;">
+            <h3>🔧 Admin Tools</h3>
+            <div class="admin-tools">
+              <a href="admin-dashboard.html" class="admin-tool-card">
+                <div class="tool-icon">⚡</div>
+                <div class="tool-text">
+                  <h4>Admin Dashboard</h4>
+                  <p>Full admin control panel</p>
+                </div>
+              </a>
+              <button onclick="quickAddSport()" class="admin-tool-card">
+                <div class="tool-icon">🏆</div>
+                <div class="tool-text">
+                  <h4>Quick Add Sport</h4>
+                  <p>Add new sport quickly</p>
+                </div>
+              </button>
+              <button onclick="viewAllUsers()" class="admin-tool-card">
+                <div class="tool-icon">👥</div>
+                <div class="tool-text">
+                  <h4>View All Users</h4>
+                  <p>See platform users</p>
+                </div>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Quick Actions -->
+          <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-buttons">
+              <a href="create-session.html" class="btn btn-primary">
+                <span>➕</span> Create New Session
+              </a>
+              <a href="join-sessions.html" class="btn btn-secondary">
+                <span>🔍</span> Browse Sessions
+              </a>
+              <a href="my-sessions.html" class="btn btn-outline">
+                <span>📋</span> My Sessions
+              </a>
+            </div>
+          </div>
+          
+          <h3>Upcoming Sessions</h3>
+          <div class="cards" id="upcomingSessions">
+            <!-- Sessions will be loaded here -->
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 Sports Scheduler. All rights reserved.</p>
+    </div>
+  </footer>
+  
+  <script>
+    // Updated dashboard.js with admin features
+    let currentUser = null;
+    let sessions = [];
+
+    // Sample sessions data
+    const SAMPLE_SESSIONS = [
+        {
+            id: 1,
+            sport: "Football",
+            teams: "Eagles vs Sharks",
+            venue: "City Ground",
+            date: "2025-09-25",
+            time: "18:00",
+            status: "Open",
+            createdBy: 1,
+            participants: [1],
+            maxParticipants: 22
+        },
+        {
+            id: 2,
+            sport: "Basketball",
+            teams: "Warriors vs Knights",
+            venue: "Arena 2",
+            date: "2025-09-26",
+            time: "19:00",
+            status: "Open",
+            createdBy: 2,
+            participants: [2],
+            maxParticipants: 10
+        },
+        {
+            id: 3,
+            sport: "Tennis",
+            teams: "Singles Match",
+            venue: "Court 1",
+            date: "2025-09-27",
+            time: "16:00",
+            status: "Open",
+            createdBy: 1,
+            participants: [1],
+            maxParticipants: 4
+        }
+    ];
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check if user is logged in
+        const userData = localStorage.getItem('currentUser');
+        if (!userData) {
+            window.location.href = 'login.html';
+            return;
+        }
+        
+        currentUser = JSON.parse(userData);
+        initializeDashboard();
+        loadSessions();
+    });
+
+    function initializeDashboard() {
+        // Update user welcome message
+        document.getElementById('userWelcome').textContent = `Welcome, ${currentUser.name}!`;
+        document.getElementById('userRole').textContent = `Role: ${currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)}`;
+        
+        // Show admin features if user is admin
+        if (currentUser.role === 'admin') {
+            document.getElementById('adminPanelBtn').style.display = 'inline-block';
+            document.getElementById('adminNavSidebar').style.display = 'block';
+            document.getElementById('adminQuickAccess').style.display = 'block';
+        }
+        
+        // Load dashboard overview
+        loadOverview();
+    }
+
+    function loadSessions() {
+        // Load sessions from localStorage or use sample data
+        const storedSessions = localStorage.getItem('sessions');
+        sessions = storedSessions ? JSON.parse(storedSessions) : SAMPLE_SESSIONS;
+        
+        // Save sample data to localStorage if not exists
+        if (!storedSessions) {
+            localStorage.setItem('sessions', JSON.stringify(sessions));
+        }
+        
+        loadOverview();
+    }
+
+    function loadOverview() {
+        const mySessions = sessions.filter(s => s.createdBy === currentUser.id);
+        const joinedSessions = sessions.filter(s => 
+            s.participants.includes(currentUser.id) && s.createdBy !== currentUser.id
+        );
+        const availableSessions = sessions.filter(s => 
+            s.status === 'Open' && s.participants.length < s.maxParticipants
+        );
+        
+        document.getElementById('mySessionsCount').textContent = mySessions.length;
+        document.getElementById('joinedSessionsCount').textContent = joinedSessions.length;
+        document.getElementById('availableSessionsCount').textContent = availableSessions.length;
+        
+        // Load upcoming sessions
+        const upcomingSessions = sessions.filter(s => s.status === 'Open').slice(0, 3);
+        const upcomingSessionsContainer = document.getElementById('upcomingSessions');
+        
+        if (upcomingSessions.length === 0) {
+            upcomingSessionsContainer.innerHTML = '<p>No upcoming sessions available.</p>';
+            return;
+        }
+        
+        upcomingSessionsContainer.innerHTML = upcomingSessions.map(session => `
+            <div class="session-card">
+                <h3>${session.sport} @ ${session.venue}</h3>
+                <p><strong>Teams:</strong> ${session.teams}</p>
+                <p><strong>Date:</strong> ${session.date} at ${session.time}</p>
+                <p><strong>Status:</strong> ${session.status}</p>
+                <p><strong>Participants:</strong> ${session.participants.length}/${session.maxParticipants}</p>
+                <div class="session-actions">
+                    ${!session.participants.includes(currentUser.id) ? 
+                        `<button class="btn-small" onclick="joinSession(${session.id})">Join</button>` :
+                        `<span class="joined-badge">Joined</span>`
+                    }
+                    <a href="join-sessions.html" class="btn-small btn-outline">View All</a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function joinSession(sessionId) {
+        const sessionIndex = sessions.findIndex(s => s.id === sessionId);
+        if (sessionIndex !== -1) {
+            const session = sessions[sessionIndex];
+            
+            if (!session.participants.includes(currentUser.id)) {
+                session.participants.push(currentUser.id);
+                localStorage.setItem('sessions', JSON.stringify(sessions));
+                
+                showMessage('Successfully joined session!', 'success');
+                loadOverview();
+            }
+        }
+    }
+
+    // Admin functions
+    function quickAddSport() {
+        const sportName = prompt('Enter new sport name:');
+        if (sportName && sportName.trim()) {
+            const sports = JSON.parse(localStorage.getItem('sports') || '[]');
+            
+            if (sports.find(s => s.name.toLowerCase() === sportName.toLowerCase())) {
+                showMessage('Sport already exists!', 'error');
+                return;
+            }
+            
+            sports.push({
+                id: Date.now(),
+                name: sportName.trim(),
+                createdBy: currentUser.id,
+                createdDate: new Date().toISOString(),
+                sessionCount: 0
+            });
+            
+            localStorage.setItem('sports', JSON.stringify(sports));
+            showMessage(`${sportName} added successfully!`, 'success');
+        }
+    }
+
+    function viewAllUsers() {
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+        const userCount = users.length;
+        const playerCount = users.filter(u => u.role === 'player').length;
+        const adminCount = users.filter(u => u.role === 'admin').length;
+        
+        alert(`Platform Users:\nTotal: ${userCount}\nPlayers: ${playerCount}\nAdmins: ${adminCount}\n\nVisit Admin Dashboard for detailed management.`);
+    }
+
+    function logout() {
+        localStorage.removeItem('currentUser');
+        window.location.href = 'index.html';
+    }
+
+    function showMessage(message, type) {
+        // Remove any existing messages
+        const existingMessage = document.querySelector('.message');
+        if (existingMessage) {
+            existingMessage.remove();
+        }
+        
+        // Create new message element
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${type}`;
+        messageDiv.textContent = message;
+        
+        // Insert message at the top of main content
+        const mainContent = document.querySelector('.main-content');
+        mainContent.insertBefore(messageDiv, mainContent.firstChild);
+        
+        // Remove message after 3 seconds
+        setTimeout(() => {
+            messageDiv.remove();
+        }, 3000);
+    }
+  </script>
+  
+  <style>
+    /* Admin access section styles */
+    .admin-access {
+      background: linear-gradient(135deg, #1481ba, #0b5d87);
+      color: white;
+      border-radius: 15px;
+      padding: 2rem;
+      margin: 2rem 0;
+    }
+    
+    .admin-access h3 {
+      color: white;
+      margin-bottom: 1.5rem;
+    }
+    
+    .admin-tools {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    
+    .admin-tool-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: white;
+    }
+    
+    .admin-tool-card:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+    
+    .tool-icon {
+      font-size: 2rem;
+    }
+    
+    .tool-text h4 {
+      color: white;
+      margin: 0 0 0.2rem 0;
+      font-size: 1rem;
+    }
+    
+    .tool-text p {
+      color: rgba(255, 255, 255, 0.8);
+      margin: 0;
+      font-size: 0.85rem;
+    }
+    
+    @media (max-width: 768px) {
+      .admin-tools {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</body>
+</html>

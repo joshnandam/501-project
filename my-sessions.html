@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Sessions | Sports Scheduler</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav>
+    <div class="container flex-between">
+      <div class="logo">🏆 Sports Scheduler</div>
+      <div>
+        <a class="btn" href="dashboard.html">Dashboard</a>
+        <a class="btn" href="#" onclick="logout()">Logout</a>
+      </div>
+    </div>
+  </nav>
+  
+  <main class="my-sessions-page">
+    <div class="container">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar">
+        <div class="user-info">
+          <h2 id="userWelcome">Welcome!</h2>
+          <p id="userRole"></p>
+        </div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+            <li><a href="create-session.html" class="nav-link">Create Session</a></li>
+            <li><a href="join-sessions.html" class="nav-link">Join Sessions</a></li>
+            <li><a href="my-sessions.html" class="nav-link active">My Sessions</a></li>
+            <li id="adminNav" style="display:none;">
+              <a href="dashboard.html#admin" class="nav-link">Admin Panel</a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+      
+      <!-- Main Content -->
+      <section class="main-content">
+        <h2>📋 My Sports Sessions</h2>
+        <p class="page-description">Manage your created sessions and track your participation!</p>
+        
+        <!-- Session Tabs -->
+        <div class="session-tabs">
+          <button class="tab-btn active" onclick="switchTab('created')">
+            <span>📅</span> Created by Me
+          </button>
+          <button class="tab-btn" onclick="switchTab('joined')">
+            <span>🤝</span> Joined Sessions
+          </button>
+          <button class="tab-btn" onclick="switchTab('history')">
+            <span>📊</span> Session History
+          </button>
+        </div>
+        
+        <!-- Stats Overview -->
+        <div class="my-sessions-stats">
+          <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-info">
+              <span class="stat-number" id="createdSessionsCount">0</span>
+              <span class="stat-label">Sessions Created</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🤝</div>
+            <div class="stat-info">
+              <span class="stat-number" id="joinedSessionsCount">0</span>
+              <span class="stat-label">Sessions Joined</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-info">
+              <span class="stat-number" id="completedSessionsCount">0</span>
+              <span class="stat-label">Completed</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Created Sessions Tab -->
+        <div id="createdTab" class="tab-content active">
+          <div class="tab-header">
+            <h3>Sessions Created by You</h3>
+            <a href="create-session.html" class="btn btn-small">
+              <span>➕</span> Create New
+            </a>
+          </div>
+          
+          <div class="cards" id="createdSessionsList">
+            <!-- Created sessions will be loaded here -->
+          </div>
+          
+          <div id="noCreatedSessions" class="empty-state" style="display: none;">
+            <h4>🎯 Ready to Organize?</h4>
+            <p>You haven't created any sessions yet. Be the first to organize a sports session!</p>
+            <a href="create-session.html" class="btn btn-primary">Create Your First Session</a>
+          </div>
+        </div>
+        
+        <!-- Joined Sessions Tab -->
+        <div id="joinedTab" class="tab-content">
+          <div class="tab-header">
+            <h3>Sessions You've Joined</h3>
+            <a href="join-sessions.html" class="btn btn-small">
+              <span>🔍</span> Find More
+            </a>
+          </div>
+          
+          <div class="cards" id="joinedSessionsList">
+            <!-- Joined sessions will be loaded here -->
+          </div>
+          
+          <div id="noJoinedSessions" class="empty-state" style="display: none;">
+            <h4>🚀 Ready to Play?</h4>
+            <p>You haven't joined any sessions yet. Browse available sessions and jump in!</p>
+            <a href="join-sessions.html" class="btn btn-primary">Browse Sessions</a>
+          </div>
+        </div>
+        
+        <!-- History Tab -->
+        <div id="historyTab" class="tab-content">
+          <div class="tab-header">
+            <h3>Session History</h3>
+            <div class="history-filters">
+              <select id="historyFilter" onchange="filterHistory()">
+                <option value="all">All Sessions</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="cards" id="sessionHistoryList">
+            <!-- Session history will be loaded here -->
+          </div>
+          
+          <div id="noHistory" class="empty-state" style="display: none;">
+            <h4>📈 Your Journey Starts Here</h4>
+            <p>Your session history is empty. Start creating or joining sessions to see your sports activity!</p>
+            <div class="empty-actions">
+              <a href="create-session.html" class="btn btn-primary">Create Session</a>
+              <a href="join-sessions.html" class="btn btn-secondary">Join Session</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 Sports Scheduler. All rights reserved.</p>
+    </div>
+  </footer>
+  
+  <script src="js/my-sessions.js"></script>
+</body>
+</html>
